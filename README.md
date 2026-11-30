@@ -58,6 +58,10 @@ pyinstaller --onefile --name epub2neg windows/epub2neg.py
 
 Or run the scripts directly with Python 3.9+ (`pip install pypdf` is only needed for epub2neg).
 
+## Code signing
+
+See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+
 ## License
 
 MIT
