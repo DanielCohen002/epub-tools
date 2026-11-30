@@ -9,7 +9,7 @@ Small tools for e-books. Each one names the result `Author - Title`, using the p
 | **epub-to-txt.exe** | The same conversion for Windows: drop `.epub` files or folders on it, or double-click to pick files. | [Releases](https://github.com/DanielCohen002/epub-tools/releases/latest) |
 | **epub2neg.exe** | Turns e-books (EPUB, MOBI, AZW3, FB2, DOCX, RTF, TXT, HTML, PDF...) into **negative PDFs** (white text on black, easy on the eyes at night), with selectable text. Needs [Calibre](https://calibre-ebook.com). | [Releases](https://github.com/DanielCohen002/epub-tools/releases/latest) |
 
-| **EPUB Tools** (Android) | Both converters on your phone, no Calibre needed: EPUB to TXT, and EPUB, TXT or PDF to negative PDF (cover and images included, text stays selectable). Share a book to it or pick files; results go to `Downloads/EPUB Tools`. | `android/` (build with `./gradlew assembleRelease`) |
+| **EPUB Tools** (Android) | Both converters on your phone, no Calibre needed: EPUB to TXT, and EPUB, TXT or PDF to negative PDF (cover and images included, text stays selectable). Share a book to it or pick files; results go to `Downloads/EPUB Tools`. | [Releases](https://github.com/DanielCohen002/epub-tools/releases/latest) (APK), source in `android/` |
 
 ### [Download the latest Windows exes](https://github.com/DanielCohen002/epub-tools/releases/latest)
 
