@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -73,6 +76,39 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var running by mutableStateOf(false)
     var progress by mutableFloatStateOf(0f)
     var status by mutableStateOf("")
+    var updateMessage by mutableStateOf<String?>(null)
+    var updateRelease by mutableStateOf<UpdateChecker.Release?>(null)
+    var checkingUpdate by mutableStateOf(false)
+
+    /** Asks GitHub for the latest release; shows a dialog with the result. */
+    fun checkForUpdate() {
+        if (checkingUpdate) return
+        checkingUpdate = true
+        val ctx = getApplication<Application>()
+        viewModelScope.launch {
+            try {
+                val release = withContext(Dispatchers.IO) { UpdateChecker.fetchLatestRelease() }
+                val current = UpdateChecker.currentVersion(ctx)
+                if (UpdateChecker.isNewer(release.version, current)) {
+                    updateRelease = release
+                    updateMessage = release.notes.ifBlank { "No release notes." }
+                } else {
+                    updateRelease = null
+                    updateMessage = "EPUB Tools $current is the latest version."
+                }
+            } catch (e: Exception) {
+                updateRelease = null
+                updateMessage = "Could not check for updates. Check your connection and try again."
+            } finally {
+                checkingUpdate = false
+            }
+        }
+    }
+
+    fun dismissUpdate() {
+        updateMessage = null
+        updateRelease = null
+    }
 
     private val inbox = File(app.cacheDir, "inbox").apply { mkdirs() }
 
@@ -218,7 +254,26 @@ fun AppTheme(content: @Composable () -> Unit) {
 @Composable
 fun Screen(onShare: (Result) -> Unit, onOpen: (Result) -> Unit, vm: MainViewModel = viewModel()) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { vm.add(it) }
-    Scaffold(topBar = { TopAppBar(title = { Text("EPUB Tools") }) }) { pad ->
+    val ctx = LocalContext.current
+    vm.updateMessage?.let { msg ->
+        val rel = vm.updateRelease
+        AlertDialog(
+            onDismissRequest = { vm.dismissUpdate() },
+            title = { Text(if (rel != null) "Version ${rel.version} is available" else "Check for update") },
+            text = { Text(msg, Modifier.verticalScroll(rememberScrollState())) },
+            confirmButton = {
+                if (rel != null) TextButton({ UpdateChecker.openDownload(ctx, rel); vm.dismissUpdate() }) { Text("Download") }
+                else TextButton({ vm.dismissUpdate() }) { Text("OK") }
+            },
+            dismissButton = { if (rel != null) TextButton({ vm.dismissUpdate() }) { Text("Later") } },
+        )
+    }
+    Scaffold(topBar = {
+        TopAppBar(
+            title = { Text("EPUB Tools") },
+            actions = { TextButton({ vm.checkForUpdate() }, enabled = !vm.checkingUpdate) { Text(if (vm.checkingUpdate) "Checking…" else "Update") } },
+        )
+    }) { pad ->
         var drag = 0f
         LazyColumn(
             Modifier.fillMaxSize().padding(pad).padding(horizontal = 16.dp).pointerInput(Unit) {
