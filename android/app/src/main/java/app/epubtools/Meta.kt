@@ -17,7 +17,7 @@ data class RawMeta(val title: String = "", val authors: List<String> = emptyList
 
 data class Found(val title: String, val authors: List<String>)
 
-/** Kotlin port of windows/epubmeta.py: work out the proper "Author - Title" of a book. */
+/** Kotlin port of windows/epubmeta.py: work out the proper "Title - Author" of a book. */
 object Meta {
     private val BAD_AUTHORS = listOf("unknown", "author", "calibre", "anonymous")
     private val JUNK_TITLE = Regex("^(unknown|untitled|title|book|document|\\d+|[a-f0-9-]{20,})$", RegexOption.IGNORE_CASE)
@@ -240,5 +240,5 @@ object Meta {
         return t.ifEmpty { "Book" }
     }
 
-    fun stem(found: Found): String = safeName("${authorString(found.authors)} - ${found.title}")
+    fun stem(found: Found): String = safeName("${found.title} - ${authorString(found.authors)}")
 }

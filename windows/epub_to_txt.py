@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-epub-to-txt: turn EPUBs into plain .txt files named "Author - Title.txt", with a form feed (page break) inserted at each real chapter heading.
+epub-to-txt: turn EPUBs into plain .txt files named "Title - Author.txt", with a form feed (page break) inserted at each real chapter heading.
 
 Drag .epub files or folders onto the exe, or double-click it to pick files. The .txt is saved next to each .epub.
 The title and author come from the book, checked against an online lookup (Calibre if installed, otherwise Open Library);
@@ -17,6 +17,7 @@ import re
 import xml.etree.ElementTree as ET
 
 from epubmeta import NS, book_file_stem, decide
+import updater
 
 HEADING_TAGS = {"h1", "h2", "h3"}
 SKIP_TAGS = {"script", "style", "head"}
@@ -160,17 +161,21 @@ def pause_if_needed():
 
 
 def main():
-    ap = argparse.ArgumentParser(description="EPUB -> 'Author - Title.txt', chapter-marked")
+    ap = argparse.ArgumentParser(description="EPUB -> 'Title - Author.txt', chapter-marked")
     ap.add_argument("inputs", nargs="*", help=".epub files or folders containing them (none: pick files in a window)")
     ap.add_argument("--offline", action="store_true", help="don't look titles up online; use the book and its file name only")
+    ap.add_argument("--update", action="store_true", help="check GitHub for a newer version and install it")
+    ap.add_argument("--version", action="version", version=f"epub-to-txt {updater.VERSION}")
     args = ap.parse_args()
+    updater.cleanup_old()
+    if args.update:
+        updater.update_now("epub-to-txt.exe")
+        pause_if_needed()
+        sys.exit(0)
     items = args.inputs
     if not items:
         try:
-            import tkinter
-            from tkinter import filedialog
-            tkinter.Tk().withdraw()
-            items = filedialog.askopenfilenames(title="Select EPUB files", filetypes=[("EPUB", "*.epub")])
+            items = updater.start_window("EPUB to TXT", "epub-to-txt.exe", "Select EPUB files", [("EPUB", "*.epub")])
         except Exception:
             items = []
     books = collect(items)

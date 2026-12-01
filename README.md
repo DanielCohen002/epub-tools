@@ -1,6 +1,6 @@
 <h1 align="center">EPUB Tools</h1>
 
-Small tools for e-books. Each one names the result `Author - Title`, using the proper title and author even when the EPUB's own data is wrong
+Small tools for e-books. Each one names the result `Title - Author`, using the proper title and author even when the EPUB's own data is wrong
 (`Lois Bujold` becomes `Lois McMaster Bujold`, `Neuromancer + some Xtras` becomes `Neuromancer`).
 
 | Tool | What it does | Where |
@@ -12,6 +12,8 @@ Small tools for e-books. Each one names the result `Author - Title`, using the p
 | **EPUB Tools** (Android) | Both converters on your phone, no Calibre needed: EPUB to TXT, and EPUB, TXT or PDF to negative PDF (cover and images included, text stays selectable). Share a book to it or pick files; results go to `Downloads/EPUB Tools`. | [Releases](https://github.com/DanielCohen002/epub-tools/releases/latest) (APK), source in `android/` |
 
 ### [Download the latest Windows exes](https://github.com/DanielCohen002/epub-tools/releases/latest)
+
+Open an exe without dragging files onto it and a small window offers **Select files...** and **Update** (or run it with `--update`); the Android app has an **Update** button too. All of them check GitHub for a newer release.
 
 No installer and no Python needed. Windows may show a SmartScreen warning because the apps are unsigned (More info, then Run anyway).
 
@@ -26,10 +28,10 @@ Your books are never uploaded. Only the title and author (or ISBN) go to the loo
 ## Desktop use
 
 ```
-epub-to-txt.exe book.epub "D:\Books"      # -> "Author - Title.txt" next to each book
+epub-to-txt.exe book.epub "D:\Books"      # -> "Title - Author.txt" next to each book
 epub-to-txt.exe --offline book.epub       # no online lookup
 
-epub2neg.exe book.epub                    # -> outputs\Author - Title-neg.pdf next to the book
+epub2neg.exe book.epub                    # -> outputs\Title - Author-neg.pdf next to the book
 epub2neg.exe D:\Books -o D:\PDFs          # every book in a folder
 epub2neg.exe book.epub --dry-run          # just show the name it would use
 ```

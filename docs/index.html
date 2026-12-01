@@ -64,7 +64,7 @@
 <body>
   <div class="card">
     <h1>EPUB → TXT converter</h1>
-    <p class="sub">Converts an EPUB to plain <code>.txt</code>, with chapter breaks inserted at real headings. Files are named <code>Author - Title.txt</code>. Conversion runs in your browser, so your books are never uploaded. With the lookup on, only the title and author are sent to <a href="https://openlibrary.org">Open Library</a> to fix the name.</p>
+    <p class="sub">Converts an EPUB to plain <code>.txt</code>, with chapter breaks inserted at real headings. Files are named <code>Title - Author.txt</code>. Conversion runs in your browser, so your books are never uploaded. With the lookup on, only the title and author are sent to <a href="https://openlibrary.org">Open Library</a> to fix the name.</p>
 
     <label class="drop" id="drop" for="file">
       <p>Tap to choose EPUBs, or drag &amp; drop them here</p>
@@ -484,7 +484,7 @@
     }
     function bookFileName(d) {
       var a = !d.authors.length ? 'Unknown Author' : d.authors.length > 2 ? d.authors[0] + ' et al.' : d.authors.join(' & ');
-      return safeName(a + ' - ' + d.title) + '.txt';
+      return safeName(d.title + ' - ' + a) + '.txt';
     }
 
     function handleFiles(fileList) {

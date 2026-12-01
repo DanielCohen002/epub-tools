@@ -291,8 +291,8 @@ def safe_name(s, max_len=120):
 
 
 def book_file_stem(title, authors):
-    """'Author - Title', safe to use as a file name."""
-    return safe_name(f"{author_string(authors)} - {title}")
+    """'Title - Author', safe to use as a file name."""
+    return safe_name(f"{title} - {author_string(authors)}")
 
 
 def unique_path(p):

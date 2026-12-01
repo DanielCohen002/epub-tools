@@ -298,7 +298,7 @@ fun Screen(onShare: (Result) -> Unit, onOpen: (Result) -> Unit, vm: MainViewMode
             }
             item {
                 Text(
-                    if (vm.mode == Mode.TXT) "Plain text with a page break at each chapter, named Author - Title.txt."
+                    if (vm.mode == Mode.TXT) "Plain text with a page break at each chapter, named Title - Author.txt."
                     else "White-on-black PDFs for night reading, from EPUB, TXT or PDF. Text stays selectable.",
                     style = MaterialTheme.typography.bodyMedium,
                 )

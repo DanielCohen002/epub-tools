@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-epub2neg: turn e-books (EPUB, MOBI, AZW3, FB2, DOCX, RTF, TXT, HTML, PDF, ...) into negative (white-on-black) PDFs named "Author - Title.pdf".
+epub2neg: turn e-books (EPUB, MOBI, AZW3, FB2, DOCX, RTF, TXT, HTML, PDF, ...) into negative (white-on-black) PDFs named "Title - Author.pdf".
 
 For each book it
   1. reads the title and author stored in the book,
@@ -8,7 +8,7 @@ For each book it
      them when the book's own data is missing or wrong,
   3. converts the book to PDF with Calibre,
   4. inverts every page into a negative, keeping the text selectable (a "Difference" blend of white over the page),
-  5. saves it as "Author - Title.pdf" and writes the proper title/author into the PDF's own properties.
+  5. saves it as "Title - Author.pdf" and writes the proper title/author into the PDF's own properties.
 
 Needs: Python 3.9+, `pip install pypdf`, and Calibre (ebook-convert, fetch-ebook-metadata).
 """
@@ -23,6 +23,7 @@ import threading
 import time
 from pathlib import Path
 
+import updater
 from epubmeta import BOOK_EXTENSIONS, author_string, calibre_tool, clean, decide, safe_name, unique_path
 
 
@@ -151,7 +152,7 @@ def process(epub, outdir, args):
     print(f"\n{epub.name}")
     title, authors = decide(epub, not args.offline, log)
     author = author_string(authors)
-    name = safe_name(f"{author} - {title}") + ("" if args.positive else "-neg") + ".pdf"
+    name = safe_name(f"{title} - {author}") + ("" if args.positive else "-neg") + ".pdf"
     print(f"  -> {name}")
     if args.dry_run:
         return
@@ -181,7 +182,7 @@ def process(epub, outdir, args):
         bar.done()
     print(f"  saved {final}")
     if args.move_original:
-        target = unique_path(epub.with_name(safe_name(f"{author} - {title}") + epub.suffix))
+        target = unique_path(epub.with_name(safe_name(f"{title} - {author}") + epub.suffix))
         epub.rename(target)
         print(f"  renamed the original to {target.name}")
 
@@ -192,19 +193,32 @@ def is_book(f):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="e-book -> negative PDF named 'Author - Title-neg.pdf'")
+    ap = argparse.ArgumentParser(description="e-book -> negative PDF named 'Title - Author-neg.pdf'")
     ap.add_argument("inputs", nargs="*", help="book files or folders containing books")
     ap.add_argument("-o", "--out", help="output folder (default: an 'outputs' folder next to each book)")
     ap.add_argument("--offline", action="store_true", help="don't look titles up online; use the book and its file name only")
     ap.add_argument("--dry-run", action="store_true", help="only show the title, author and file name that would be used")
     ap.add_argument("--positive", action="store_true", help="skip the inversion (normal black-on-white PDF)")
-    ap.add_argument("--rename-original", "--rename-epub", dest="move_original", action="store_true", help="also rename the original book file to 'Author - Title.ext'")
+    ap.add_argument("--rename-original", "--rename-epub", dest="move_original", action="store_true", help="also rename the original book file to 'Title - Author.ext'")
     ap.add_argument("--paper", default="a5", help="paper size: a5 (default, handy on phones), a4, letter, ...")
     ap.add_argument("--margin", type=int, default=36, help="page margin in points (default 36)")
     ap.add_argument("--font-size", type=int, default=13, help="body font size in points (default 13)")
+    ap.add_argument("--update", action="store_true", help="check GitHub for a newer version and install it")
+    ap.add_argument("--version", action="version", version=f"epub2neg {updater.VERSION}")
     args = ap.parse_args()
+    updater.cleanup_old()
+    if args.update:
+        updater.update_now("epub2neg.exe")
+        pause_if_needed()
+        sys.exit(0)
     if not args.inputs:
-        print("epub2neg turns e-books into negative PDFs named 'Author - Title-neg.pdf'.")
+        try:
+            args.inputs = list(updater.start_window("EPUB to negative PDF", "epub2neg.exe", "Select books",
+                                                    [("Books", " ".join("*" + e for e in sorted(BOOK_EXTENSIONS))), ("All files", "*.*")]))
+        except Exception:
+            args.inputs = []
+    if not args.inputs:
+        print("epub2neg turns e-books into negative PDFs named 'Title - Author-neg.pdf'.")
         target = "epub2neg.exe" if getattr(sys, "frozen", False) else "epub2neg.py"
         print(f"\nDrag book files (EPUB, MOBI, AZW3, FB2, DOCX, RTF, TXT, HTML, PDF...) and/or folders onto {target} (or its icon) to convert them.")
         print("The PDFs are saved in an 'outputs' folder next to each book.")
