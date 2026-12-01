@@ -9,7 +9,7 @@ import sys
 import threading
 import urllib.request
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 REPO = "DanielCohen002/epub-tools"
 
 

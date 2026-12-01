@@ -168,6 +168,7 @@ def main():
     ap.add_argument("--version", action="version", version=f"epub-to-txt {updater.VERSION}")
     args = ap.parse_args()
     updater.cleanup_old()
+    print(f"epub-to-txt {updater.VERSION}")
     if args.update:
         updater.update_now("epub-to-txt.exe")
         pause_if_needed()

@@ -207,6 +207,7 @@ def main():
     ap.add_argument("--version", action="version", version=f"epub2neg {updater.VERSION}")
     args = ap.parse_args()
     updater.cleanup_old()
+    print(f"epub2neg {updater.VERSION}")
     if args.update:
         updater.update_now("epub2neg.exe")
         pause_if_needed()

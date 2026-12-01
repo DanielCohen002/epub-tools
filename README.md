@@ -66,4 +66,4 @@ See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
 
 ## License
 
-MIT
+GNU General Public License v3.0 (see [LICENSE](LICENSE)).

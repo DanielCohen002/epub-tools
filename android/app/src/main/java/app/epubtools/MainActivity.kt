@@ -270,7 +270,7 @@ fun Screen(onShare: (Result) -> Unit, onOpen: (Result) -> Unit, vm: MainViewMode
     }
     Scaffold(topBar = {
         TopAppBar(
-            title = { Text("EPUB Tools") },
+            title = { Column { Text("EPUB Tools"); Text("Version ${UpdateChecker.currentVersion(ctx)}", style = MaterialTheme.typography.bodySmall) } },
             actions = { TextButton({ vm.checkForUpdate() }, enabled = !vm.checkingUpdate) { Text(if (vm.checkingUpdate) "Checking…" else "Update") } },
         )
     }) { pad ->
